@@ -1,16 +1,12 @@
-\documentclass[journal]{IEEEtran}
+\documentclass[runningheads]{llncs}
 
-\usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,amsfonts}
-\usepackage{algorithmic}
 \usepackage{graphicx}
-\usepackage{textcomp}
-\usepackage{xcolor}
 \usepackage{booktabs}
-\usepackage{cite}
+\usepackage{xcolor}
 \usepackage{url}
-\usepackage[hidelinks]{hyperref}
 
 \newcommand{\PENDING}[1]{\textcolor{red}{\textbf{[PENDING RUN: #1]}}}
 \newcommand{\TODO}[1]{\textcolor{orange}{\textbf{[TODO: #1]}}}
@@ -19,16 +15,19 @@
 
 \title{Actuation-Aware Interventional Counterfactual Resource Control for Strongly Coupled Multi-xApp Conflicts in Open RAN}
 
-\author{Jaloliddin~Toychiboyev,~\IEEEmembership{Student Member,~IEEE,}
-        Mahmudjon~A.~Sadikov,
-        and~\TODO{Co-authors / Faculty Advisor}%
-\thanks{J. Toychiboyev is with the School of Computing, New Uzbekistan University, Tashkent, Uzbekistan (e-mail: \TODO{email}).}%
-\thanks{M. A. Sadikov is with the Tashkent University of Information Technologies named after Muhammad al-Khwarizmi (TUIT), Tashkent, Uzbekistan (e-mail: \TODO{email}).}%
-\thanks{\TODO{Funding / grant acknowledgment.}}%
-\thanks{Manuscript received \TODO{date}; revised \TODO{date}.}}
+\titlerunning{Actuation-Aware Counterfactual Recourse for Multi-xApp Conflicts in Open RAN}
 
-\markboth{IEEE Transactions on Mobile Computing (under review)}%
-{Toychiboyev \MakeLowercase{\textit{et al.}}: Actuation-Aware Interventional Counterfactual Resource Control in Open RAN}
+\author{Jaloliddin To'ychiboyev\inst{1}\orcidID{0009-0000-0181-9366} \and
+Abdug'ofur O. Rakhimov\inst{2} \and
+Mahmudjon A. Sadikov\inst{2}\orcidID{0000-0001-9043-9030}}
+
+\authorrunning{J. To'ychiboyev et al.}
+
+\institute{New Uzbekistan University, Tashkent, Uzbekistan \\
+\email{jaloliddintoychiboyev5@gmail.com}
+\and
+Tashkent University of Information Technologies named after Muhammad al-Khwarizmi (TUIT), Tashkent, Uzbekistan \\
+\email{a.raximov@tuit.uz, imaxmaxmud@gmail.com}}
 
 \maketitle
 
@@ -58,12 +57,11 @@ Near-RT RIC twin stack, complemented by passive stability audits on
 commercial Raca~4G/5G traces. \PENDING{summary numbers across action
 executability, collateral violation, soft-cap overrun, counterfactual
 faithfulness, and solver wall-clock latency.}
-\end{abstract}
 
-\begin{IEEEkeywords}
-Open RAN, xApp conflict resolution, causal inference, counterfactual recourse,
-interventional evaluation, constrained integer optimization, Near-RT RIC.
-\end{IEEEkeywords}
+\keywords{Open RAN \and xApp conflict resolution \and causal inference \and
+counterfactual recourse \and interventional evaluation \and
+constrained integer optimization \and Near-RT RIC.}
+\end{abstract}
 
 \input{sections/01_introduction}
 \input{sections/02_related_work}
@@ -72,7 +70,7 @@ interventional evaluation, constrained integer optimization, Near-RT RIC.
 \input{sections/05_experiments}
 \input{sections/06_conclusion}
 
-\bibliographystyle{IEEEtran}
+\bibliographystyle{splncs04}
 \bibliography{references}
 
 \end{document}
