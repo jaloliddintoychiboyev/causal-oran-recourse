@@ -1,0 +1,26 @@
+experiment:
+  name: causal_oran_recourse_colosseum
+  seed: 1
+  num_seeds: 5
+
+data:
+  primary: colosseum
+  passive_audit: []
+  horizon_seconds: [1, 2, 5, 10]
+
+testbed:
+  colosseum:
+    scenarios:
+      - urban_dense
+      - rural_mixed
+    srn_count: 8
+    ue_count: 42
+    scheduler_policies: [rr, pf, wf]
+    prb_pool: 50
+    experiment_wall_clock_minutes: 30
+
+interventions:
+  slice_prb_cap_grid: [0.2, 0.3, 0.4, 0.5]
+  scheduler_policy_grid: [rr, pf, wf]
+  txp_grid_dbm: [20, 23, 26]
+  repetitions_per_cell: 10

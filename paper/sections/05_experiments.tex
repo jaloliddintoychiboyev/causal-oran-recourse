@@ -1,0 +1,82 @@
+\section{Experimental Protocol}
+\label{sec:experiments}
+
+\subsection{Testbeds}
+\paragraph{Primary} Colosseum / OpenRAN Gym at Northeastern University,
+subject to Colosseum New Team Request approval and eligibility
+confirmation for non-U.S.-affiliated teams.
+
+\paragraph{Fallback} A self-hostable twin stack combining OCUDU, Open5GS,
+and a Near-RT RIC with a USRP or ZMQ RF front-end, matching the
+hardware-in-the-loop setup of \cite{sinha2026experimental}. For emulation
+without RF hardware we use \texttt{ns3-oran}, following
+\cite{wadud2026confidence}.
+
+\subsection{Datasets}
+\begin{itemize}
+    \item \textbf{Live Interventional Corpus (released by us).} Controlled
+    $do$-interventions on slice PRB cap, scheduler policy, and transmit
+    power across three cooperating xApps.
+    \item \textbf{ColO-RAN~\cite{polese2022coloran}.} Offline traces for
+    pretraining the soft-cap model.
+    \item \textbf{TelecomTS~\cite{telecomts2025}.} 18 KPIs recorded from
+    base station and UE at 100~ms resolution, used for passive multi-view
+    stability checks (never for interventional claims).
+    \item \textbf{SpotLight~\cite{spotlight2024}.} Radio-plus-platform
+    anomaly sample, used only in the robustness sub-study. We document the
+    sample's missing license file as a handling note and do not re-release
+    the raw data.
+    \item \textbf{Raca~4G/5G~\cite{raca2018,raca2020}.} Commercial-UE
+    multi-RAT traces for stability of the discovered observational graph.
+\end{itemize}
+
+\subsection{Baselines}
+Command-bus intent detector~\cite{sinha2026experimental},
+PACIFISTA~\cite{pacifista2025}, INFOCOM~2026 extension
+\cite{bracheldelprever2026predicting},
+GRAPHICA~\cite{alshami2026graphica}, XAI4C~\cite{xai4c2025},
+AE-MAPPO~\cite{aemappo2026}, unconstrained Wachter
+recourse~\cite{wachter2017counterfactual}, observational causal discovery
+(PCMCI/DYNOTEARS~\cite{runge2019pcmci,zheng2020dynotears}), confidence-aware
+triage~\cite{wadud2026confidence}, and the modular DS-RAN-XAP
+architecture~\cite{marantis2026dsranxap}.
+
+\subsection{Metrics}
+\begin{itemize}
+    \item \emph{Action executability rate}: fraction of proposed
+    $\Delta u_t^{(b^*)*}$ for which the induced $A_t^{\mathrm{del}}$
+    satisfies all constraints.
+    \item \emph{Collateral violation rate}: fraction of donor slices whose
+    post-recourse SLA miss probability exceeds $\tau_s$.
+    \item \emph{Soft-cap overrun rate}: fraction of slice-cycles in which
+    $|u_{t,s}^{(b),\mathrm{del}} - u_{t,s}^{(b),\mathrm{req}}|$ exceeds a
+    tolerance.
+    \item \emph{Counterfactual faithfulness}: KL divergence between
+    predicted and observed interventional KPI distributions.
+    \item \emph{Rollout error}: mean absolute error at horizon
+    $H \in \{1, 2, 5, 10\}$~s.
+    \item \emph{Throughput / latency / RU energy trade-off}: Pareto frontier.
+    \item \emph{Solver wall-clock latency}: 50th, 95th, 99th percentile
+    on the target hardware.
+\end{itemize}
+
+\subsection{Statistical Protocol}
+Each experiment is repeated with at least five seeds. We report means with
+95\% confidence intervals from a trace-cluster bootstrap and paired
+significance tests against the strongest baseline per metric. No pooling
+across incompatible distribution regimes is permitted. \PENDING{all
+numeric results.}
+
+\subsection{Ablation and Diagnostic Studies}
+\begin{itemize}
+    \item \emph{Provenance-tier ablation.} Train the DSCM with edges
+    restricted to each cumulative tier subset $\{\mathrm{phys},
+    \mathrm{prot}\}$, $\{\mathrm{phys}, \mathrm{prot}, \mathrm{obs}\}$,
+    and full-graph.
+    \item \emph{Soft-cap removal.} Replace $g_{\theta}$ with the identity
+    and recompute action executability.
+    \item \emph{Integer vs.\ continuous recourse.} Compare integer PRB
+    recourse to its continuous LP relaxation.
+    \item \emph{Gating ablation.} Compare tolerate/defer/mitigate gating
+    to always-mitigate and no-mitigation baselines.
+\end{itemize}

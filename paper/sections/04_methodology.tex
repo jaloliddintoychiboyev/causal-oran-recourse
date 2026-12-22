@@ -1,0 +1,81 @@
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Learning the Actuation-Gap Model}
+We parametrize $g_{\theta}$ as a lightweight recurrent network with an
+output clipped by scheduler-specific bounds. Training data is collected in
+two phases: (i) a passive observational phase in which existing xApp
+intents and realized allocations are logged over the OCUDU + Open5GS stack
+or Colosseum, and (ii) an interventional phase in which we run controlled
+$do$-interventions on $u_{t,s}^{(b),\mathrm{req}}$ while holding scheduler
+policy and traffic mix fixed. Training minimizes the weighted negative
+log-likelihood
+\begin{equation}
+    \mathcal{L}_{\mathrm{gap}}
+    = -\mathbb{E}\!\left[\log P_{\theta}\!\left(u_{t,s}^{(b),\mathrm{del}} \,\big|\,
+        u_{t,s}^{(b),\mathrm{req}},\, Y_{t-1},\, \pi_{t}^{(b)}\right)\right].
+\end{equation}
+
+\subsection{Provenance-Tagged DSCM Learning}
+We initialize $\mathcal{G}$ with all $\mathrm{phys}$ and $\mathrm{prot}$
+edges derived from 3GPP specifications and O-RAN WG3 documents. We then run
+PCMCI+ constraint-based discovery~\cite{runge2019pcmci} on the observational
+phase to populate tier $\mathrm{obs}$. Finally, controlled
+$do$-interventions validate or reject candidate edges, upgrading them to
+tier $\mathrm{int}$ or demoting them. Edges that cannot be supported by any
+of the first four tiers are either dropped or marked $\mathrm{asm}$ with
+mandatory sensitivity analysis.
+
+\subsection{Per-Base-Station Integer PRB Recourse}
+Given target slice $s^*$ at base station $b^*$, symmetric positive-definite
+churn cost matrix $W \succ 0$, donor-slice penalty weight $\alpha_s$, and
+churn weight $\alpha_c$, the counterfactual action is obtained by solving
+\begin{equation}
+\begin{aligned}
+\Delta u_t^{(b^*)*} = \arg\min_{\Delta u_t^{(b^*)} \in \mathbb{Z}^{|\mathcal{S}_{b^*}|}}
+& \;\mathbb{E}\!\left[\mathbb{I}\!\left(S_{t+H,s^*}^{\mathrm{cf}} = 1\right)\right] \\
+& + \alpha_c \,\|\Delta u_t^{(b^*)}\|_{W} \\
+& + \alpha_s \!\! \sum_{s \in \mathcal{S}_{b^*}\setminus\{s^*\}}\!
+  \max\!\left(0,\, \hat{p}_{\mathrm{SLA},s}^{\mathrm{cf}} - \tau_s\right)
+\end{aligned}
+\end{equation}
+subject to
+$\sum_{s} \Delta u_{t,s}^{(b^*)} \le 0$,
+$\sum_{s}(u_{t,s}^{(b^*)} + \Delta u_{t,s}^{(b^*)}) \le N_{\mathrm{PRB}}^{(b^*)}$,
+$u_{\min,s}^{(b^*)} \le u_{t,s}^{(b^*)} + \Delta u_{t,s}^{(b^*)}
+\le u_{\max,s}^{(b^*)}$ for all $s \in \mathcal{S}_{b^*}$, and feasibility
+of the induced scheduler policy. The expectation is taken with respect to
+the DSCM intervened at $A_t^{\mathrm{req}}$, with the soft-cap model
+$g_{\theta}$ propagating to $A_t^{\mathrm{del}}$. We solve the program with
+a cutting-plane routine over its continuous relaxation plus local branch
+rounding. A reformulation to Mixed-Integer Second-Order Cone Programming
+(MISOCP) is provided for benchmarking.
+
+\subsection{Rollout-Error Bound}
+Let $\hat{f}_j$ denote the learned structural function at node $j$ and
+let $\delta_j = \mathbb{E}\|\hat{f}_j - f_j\|_\infty$ denote the one-step
+structural residual. Under uniform Lipschitz-$L$ composition and a
+stationary intervention, the expected $H$-step counterfactual rollout
+error is bounded by
+\begin{equation}
+    \mathbb{E}\|\hat{Y}_{t+H}^{\mathrm{cf}} - Y_{t+H}^{\mathrm{cf}}\|
+    \le \sum_{h=1}^{H} L^{h-1} \sum_{j \in \mathcal{V}} w_{j,h} \,\delta_j,
+\end{equation}
+where $w_{j,h}$ are path-length weights derived from $\mathcal{G}$. A
+proof and tightness analysis appear in Appendix~A \TODO{(to be drafted)}.
+
+\subsection{Confidence-Gated Execution}
+Uncertainty-aware gating uses ensemble-disagreement plus conformal residual
+intervals~\cite{angelopoulos2024crc} to classify each candidate action as
+\emph{tolerate} (do nothing when upper-bound counterfactual SLA risk is
+below $\tau_\mathrm{tol}$), \emph{defer} (log and wait for additional
+evidence), or \emph{mitigate} (apply $\Delta u_t^{(b^*)*}$). Calibration
+amortizes across conflict types through a shared residual distribution
+with conflict-type covariates, generalizing beyond the two-xApp pair of
+\cite{wadud2026confidence}.
+
+\subsection{Deployment Split: xApp vs.\ rApp}
+Latency-sensitive inference (soft-cap model query, integer recourse
+solve) is deployed as a Near-RT RIC xApp. Causal analytics (DSCM updates,
+tier reclassification, counterfactual regression tests) runs offline in a
+Non-RT RIC rApp.

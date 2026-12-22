@@ -1,0 +1,65 @@
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{Conflict Detection and Prediction in O-RAN}
+Pre-deployment profiling methods such as PACIFISTA~\cite{pacifista2025}
+construct hierarchical xApp impact graphs scored by
+Kolmogorov--Smirnov and integrated-area ECDF distances. Its INFOCOM~2026
+extension~\cite{bracheldelprever2026predicting} explicitly notes that the
+method relies on a last-writer-wins frequency-weighted ECDF combining
+procedure that degrades under strong feedback coupling and does not capture
+non-linear interactions. GRAPHICA~\cite{alshami2026graphica} trains a binary
+GCN with focal loss on synthesized data and achieves high F1 on a 1--10\%
+conflict prevalence sweep, but does not model continuous KPI trajectories or
+feasibility-constrained recourse.
+
+\subsection{Explainable AI for xApp Conflicts}
+XAI4C~\cite{xai4c2025} augments conflict detection with SHAP attribution,
+reporting a 30\% accuracy increase and a 41\% detection-latency reduction
+over an unexplained baseline. Context Graph~\cite{wang2026contextgraph}
+proposes a three-layer architecture (Context-Logger xApp in the Near-RT RIC,
+Context Graph Engine in the Non-RT RIC/SMO) that progressively upgrades
+Decision--Event edges to causal relations through offline counterfactual
+verification. Context Graph explicitly identifies as open challenges the
+propagation of errors from false or missed causal upgrades and the
+difficulty of maintaining a lightweight schema in latency-sensitive Near-RT
+loops. Our work differs in that we compute \emph{online},
+feasibility-aware interventional recourse rather than post-hoc explanatory
+attribution.
+
+\subsection{Hardware-in-the-Loop Conflict Studies}
+\cite{sinha2026experimental} executes a controlled two-slice, three-xApp
+experiment on OCUDU + USRP~X310 + Open5GS with five COTS UEs. The study
+reports that the configured maximum PRB share acts as a weighted share
+rather than a hard ceiling (exceeded in 13\% and 39\% of slice-cycles) and
+that conflict resolution is disabled, so the detector logs
+control-intent incompatibilities only, not UE-level QoS impact.
+VeraRAN~\cite{hou2026veraran} uses a lifecycle ordering of
+\texttt{REQUEST}, \texttt{DELIVERY}, \texttt{ACCEPT}, \texttt{APPLY},
+\texttt{COMPLETE}, and \texttt{OBSERVE} events over E2/A1/O1 to certify
+plans pre-actuation. We use these two results to motivate our actuation-gap
+model, but our causal formulation and integer recourse solver are new.
+
+\subsection{Reinforcement Learning and Multi-Agent Policies}
+AE-MAPPO~\cite{aemappo2026} applies attention-enhanced multi-agent PPO with
+attention-based policy interpretability. Explainability is reward-shaped and
+correlational; our framework answers interventional
+``what would the per-cell SLA violation probability have been under
+PRB allocation $u'$ instead of $u$?'' queries.
+
+\subsection{Triage and Cost-Aware Decisions}
+\cite{wadud2026confidence} introduces a tolerate/defer/mitigate triage
+with calibrated 95\% prediction intervals of radius 3.36~dB, reducing
+interventions by 30\% at a 2.6\% RU-energy gain on an ns3-oran
+Cell-Capacity vs.\ Energy-Saving pair. \cite{wadud2026costaware} adds a
+PACIFISTA-style severity prior, reporting a 3.9$\times$ net-utility gain.
+Both authors note the per-pair recalibration burden; our framework
+amortizes the calibration across heterogeneous multi-slice conflict types.
+
+\subsection{Surveys and Broader Background}
+The 106-paper lifecycle survey of \cite{wadud2026conflictmanagement} covers
+conflict management from SON to AI-native 6G.
+\cite{marantis2026dsranxap} provides a complementary modular architecture
+(forecasting + autoencoder anomaly detection + supervised classification +
+SHAP) without interventional guarantees, and we use it as an
+observational-side baseline.

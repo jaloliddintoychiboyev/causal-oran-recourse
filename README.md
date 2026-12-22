@@ -1,164 +1,119 @@
-# Explainable Machine Learning for Predicting Cellular Network Performance Degradation Using KPI Data
+# Causal O-RAN Recourse
 
-Predicting — and explaining — short-term downlink throughput degradation in LTE
-networks from radio key performance indicators (KPIs).
+**Paper:** _Actuation-Aware Interventional Counterfactual Resource Control for Strongly Coupled Multi-xApp Conflicts in Open RAN_
 
-**Author:** Jaloliddin Toychiboyev ([ORCID 0009-0000-0181-9366](https://orcid.org/0009-0000-0181-9366))
-**Supervisor:** Prof. Mahmud, Tashkent University of Information Technologies (TUIT)
+Primary flagship project of the two-paper portfolio.
+Authors: Jaloliddin Toychiboyev (New Uzbekistan University, MSc AI & ML) and
+Mahmudjon A. Sadikov (TUIT), with faculty supervision.
 
-> **Status:** analysis complete, manuscript in preparation.
+> This repository was originally created as `xai-kpi-degradation`. The original
+> Raca 4G LTE / XAI-KPI-degradation draft lives on the branch
+> `v0-legacy-raca-draft` and is being refactored into a separate repository
+> (`ran-impairment-survival`) for the parallel paper, _Physics-Bounded Latent
+> Service-Impairment Filtering and Multi-State Inter-RAT Survival in Partially
+> Observed Cellular Networks_.
 
----
+## Scientific Contribution (In One Paragraph)
 
-## What this does
+Multi-vendor Open RAN deployments execute concurrent xApps over shared radio
+resources, creating direct, indirect, and implicit control conflicts. Recent
+work covers (a) graph-ECDF prediction of conflict impact (PACIFISTA, INFOCOM
+2026), (b) GCN-based conflict prediction on synthesized data (GRAPHICA, IEEE
+TMC 2026), (c) SHAP attribution (XAI4C, IEEE VTM Oct. 2025), (d) command-bus
+intent detection on real hardware (arXiv:2610.32254v1, Oct. 2026), (e)
+pre-actuation lifecycle synchronization (VeraRAN, arXiv:2608.01047v3), (f)
+offline counterfactual attribution over logged E2/A1/O1 chains (Context Graph,
+arXiv:2611.16879v1), and (g) confidence-aware two-xApp triage
+(arXiv:2611.13516v1). None of these jointly address the **actuation gap** (the
+measured discrepancy between requested PRB intents and realized allocations),
+**online feedback-coupled counterfactual recourse** across heterogeneous
+multi-slice xApps, or **feasibility-constrained integer PRB recourse** under
+SLA floors and donor-slice penalties.
 
-Given the last five seconds of a mobile user's radio measurements, the model
-estimates the probability that downlink throughput will drop below 1 Mbps within
-the next ten seconds — and uses SHAP to report *which KPIs drove that estimate*,
-so a radio-planning engineer can act on the warning instead of trusting a black box.
+We propose an **actuation-aware, interventional counterfactual
+resource-control framework** combining:
 
-The prediction target is the **onset** of degradation: samples where throughput is
-already low are excluded, so the model cannot score well by simply restating that
-a slow user is slow.
+1. **Actuation-Gap Modeling.** An explicit soft-cap response model
+   `P(a_t^del | a_t^req, y_{t-1})` linking requested slice/UE control intents
+   to realized allocations.
+2. **Provenance-Tagged DSCM.** A Dynamic Structural Causal Model whose edges
+   and lags are classified into five provenance tiers (physical, protocol,
+   observational, interventional, assumed).
+3. **Integer PRB Counterfactual Recourse.** A per-base-station solver with
+   symmetric positive-definite churn cost, SLA floors, and donor-slice
+   penalties.
+4. **Confidence-Gated Execution.** Uncertainty-calibrated
+   tolerate/defer/mitigate gating generalized beyond 2-xApp pairs.
 
-## Key results
+## Target Venues (In Order of Preference)
 
-Five-fold cross-validation, grouped by recording (no trace appears in both train
-and test). Mean ± standard deviation across folds. Positive class = 3.9% of samples.
+1. _ACM MobiCom_
+2. _IEEE INFOCOM_
+3. _IEEE Transactions on Mobile Computing_ (TMC)
+4. _IEEE Transactions on Network and Service Management_ (TNSM)
 
-| Model | ROC-AUC | PR-AUC | Precision | Recall | F1 |
-|---|---|---|---|---|---|
-| Engineering rule (mean SNR cut-off) | 0.706 ± 0.011 | 0.098 ± 0.014 | 0.119 | 0.264 | 0.163 |
-| Logistic regression | 0.798 ± 0.024 | 0.146 ± 0.028 | 0.177 | 0.375 | 0.240 |
-| Random forest (default settings) | 0.829 ± 0.013 | 0.210 ± 0.022 | 0.226 | 0.379 | 0.278 |
-| Random forest (tuned) | 0.826 ± 0.007 | 0.209 ± 0.020 | 0.215 | 0.415 | 0.282 |
-| XGBoost (tuned) | 0.828 ± 0.014 | 0.209 ± 0.024 | 0.239 | 0.395 | 0.293 |
-
-Untuned XGBoost scored below random forest (PR-AUC 0.173); after an equal tuning
-budget the two are equivalent. Tuning changes which operating point each model
-reaches more than it changes ranking quality.
-
-PR-AUC is the headline metric because the classes are imbalanced: a random
-classifier scores ≈ 0.039. The tuned models are therefore ≈ 5× better than chance
-and ≈ 2× better than the hand-tuned engineering rule.
-
-**Ablation — radio KPIs only.** Removing recent-throughput features drops the best
-ROC-AUC to 0.745, barely above the SNR rule. Phone-side radio measurements alone
-explain degradation poorly, which motivates operator-side load counters (PRB
-utilisation, active users) that this dataset does not contain.
-
-**Explainability.** In the radio-only model, RSRQ carries the largest share of
-attribution (28%), ahead of RSRP (13%). Since RSRQ depends on total received power
-— and therefore on load and interference, not coverage alone — this is consistent
-with congestion rather than coverage being the dominant driver. The SNR
-attribution curve is monotonic and physically sensible: risk rises steadily below
-≈ 0 dB and is lowest above 15 dB.
-
-SHAP reports what the model *uses*, not what *causes* degradation. The
-handover-recency attribution, for example, varies while the observed degradation
-rate across those bins stays flat — the model is combining that feature with
-others, so it must not be read causally.
-
-| Figure | Content |
-|---|---|
-| `figures/shap_groups_radio_only.png` | Share of attribution by KPI family |
-| `figures/shap_beeswarm_radio_only.png` | Per-feature direction and spread |
-| `figures/shap_dependence_radio.png` | SNR and handover-recency effects |
-
-## Data
-
-This repository does **not** redistribute the dataset. It uses the public 4G LTE
-trace dataset of Raca et al.:
-
-> D. Raca, J. J. Quinlan, A. H. Zahran, and C. J. Sreenan, "Beyond Throughput: a
-> 4G LTE Dataset with Channel and Context Metrics," in *Proc. ACM Multimedia
-> Systems Conference (MMSys)*, Amsterdam, 2018.
-
-Download `LTE_Dataset.zip` from the authors' page
-(<https://www.ucc.ie/en/misl/research/datasets/ivid_4g_lte_dataset/>) and unzip it
-so the layout is:
+## Repository Layout
 
 ```
-data/Dataset/{bus,car,pedestrian,static,train}/*.csv
+.
+├── paper/                 # LaTeX source for the manuscript
+│   ├── main.tex           # IEEEtran journal template entry point
+│   ├── references.bib     # verified bibliography
+│   ├── sections/          # modular section files
+│   └── figures/           # placeholder figures
+├── src/
+│   ├── causal/            # DSCM + integer PRB recourse solver
+│   ├── models/            # actuation-gap response model
+│   ├── baselines/         # PACIFISTA, GRAPHICA, XAI4C, AE-MAPPO replicas
+│   ├── data/              # Colosseum / OCUDU / TelecomTS loaders
+│   └── evaluation/        # interventional + classical metrics
+├── configs/               # YAML experiment configs
+├── scripts/               # train / evaluate / dataset preparation entry points
+├── data/README.md         # dataset download and checksum instructions
+├── tests/                 # smoke tests
+├── requirements.txt
+├── LICENSE                # MIT
+└── .gitignore
 ```
 
-**Dataset characteristics.** 134 traces, 174,523 one-second samples, two Irish
-commercial operators, five mobility types. After filtering to LTE samples where
-the device was actively downloading, 114,322 samples remain; after restricting to
-currently-healthy moments with a complete prediction horizon, 90,921 labelled
-samples from 129 traces.
-
-**Note on employer data.** No proprietary or operator-internal data is used in
-this project. All results come from the public dataset above.
-
-## Reproducing the results
+## Installation
 
 ```bash
-git clone https://github.com/<your-username>/xai-kpi-degradation.git
-cd xai-kpi-degradation
+python -m venv .venv
+source .venv/bin/activate   # on Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-# place the dataset as described above, then:
-python src/explore.py            # dataset description and sanity checks
-python src/build_features.py     # writes results/features.pkl
-python src/train_baselines.py    # baseline table + feature-group ablation
-python src/tune.py               # equal-budget hyperparameter search (slowest step)
-python src/explain.py            # SHAP attribution and figures
 ```
 
-On two CPU cores: feature building and baselines take a few minutes each, SHAP
-under a minute, and the hyperparameter search 10–15 minutes. No GPU is required.
+## Running the Experimental Protocol
 
-`notebooks/reproduce.ipynb` runs the same pipeline step by step with explanation
-between each stage. It works in JupyterLab and in Google Colab.
+All experimental numbers in `paper/main.tex` are currently placeholder
+(`[PENDING RUN]`). Research-integrity policy: no number is added to the
+manuscript until it is produced by `scripts/train.py` and `scripts/evaluate.py`
+from a seeded run on a published dataset release.
 
-## Repository layout
-
-```
-src/config.py            all task constants in one place (threshold, horizon, window)
-src/explore.py           step 1 - raw dataset description
-src/build_features.py    step 2 - filtering, feature engineering, labelling
-src/evaluation.py        shared trace-grouped cross-validation helpers
-src/train_baselines.py   step 3 - baselines, engineering rule, ablation
-src/tune.py              step 4 - equal-budget hyperparameter search
-src/explain.py           step 5 - out-of-fold SHAP, figures
-notebooks/reproduce.ipynb  narrated end-to-end walkthrough
-results/                 metric tables (CSV) written by the scripts
-figures/                 figures used in the paper
+```bash
+python scripts/train.py --config configs/default.yaml --seed 1
+python scripts/evaluate.py --config configs/default.yaml --seed 1
 ```
 
-## Methodological choices
+## Testbed Access
 
-Decisions a reviewer would want stated explicitly:
+**Primary (external):** Colosseum / OpenRAN Gym at Northeastern University
+(256 SDRs, 128 SRNs). Submit a New Team Request and email
+`colosseum@northeastern.edu`. Non-U.S. eligibility is not explicitly
+documented on the public portal; request confirmation before planning
+experiments there.
 
-1. **Grouped cross-validation.** Consecutive seconds within a recording are
-   strongly correlated. Splitting by trace prevents leakage that would otherwise
-   inflate every metric.
-2. **No future information in features.** All rolling statistics use only the
-   current and preceding samples.
-3. **Label definition.** Degradation requires at least two *consecutive*
-   sub-threshold seconds. A one-second rule was rejected because it labelled
-   stationary users as the most degraded group (19%) — those single-second dips
-   are application pauses, not radio events.
-4. **Thresholds tuned on validation data only.** The decision threshold is chosen
-   on an inner validation split, never on the test fold.
-5. **Equal tuning budget.** Each model receives the same number of random
-   hyperparameter configurations, so no model is disadvantaged by less tuning.
-6. **Out-of-fold explanations.** Every SHAP value comes from a model that never
-   saw that sample's trace.
+**Fallback (self-hosted):** OCUDU + Open5GS + Near-RT RIC + USRP (or ZMQ RF
+front-end), matching the setup used in arXiv:2610.32254v1. For emulation
+without hardware, use `ns3-oran` (see arXiv:2611.13516v1).
 
-## Limitations
+## Ethics and Data Handling
 
-- Measurements are **device-side**, not operator-side: the dataset contains no PRB
-  utilisation, active-user counts, or cell configuration, which the ablation
-  suggests are the missing drivers.
-- Two operators in one country, collected in 2017–2018. Generalisation to other
-  networks and to 5G is untested.
-- Roughly 30% of samples are non-LTE (3G fallback) and are excluded. Fallback is
-  itself a form of degradation and is not modelled here.
-- SHAP attributions are associational, not causal.
+This repository uses **only** publicly released datasets and open testbeds.
+No operator-internal or employer data is included or will be ingested.
 
-## License
+## Citing
 
-MIT (see `LICENSE`). The dataset is covered by its authors' own terms; cite the
-MMSys 2018 paper if you use it.
+If you use any file in this repository, please cite the manuscript (bibkey
+provided once the venue is confirmed).

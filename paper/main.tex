@@ -1,0 +1,78 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\PENDING}[1]{\textcolor{red}{\textbf{[PENDING RUN: #1]}}}
+\newcommand{\TODO}[1]{\textcolor{orange}{\textbf{[TODO: #1]}}}
+
+\begin{document}
+
+\title{Actuation-Aware Interventional Counterfactual Resource Control for Strongly Coupled Multi-xApp Conflicts in Open RAN}
+
+\author{Jaloliddin~Toychiboyev,~\IEEEmembership{Student Member,~IEEE,}
+        Mahmudjon~A.~Sadikov,
+        and~\TODO{Co-authors / Faculty Advisor}%
+\thanks{J. Toychiboyev is with the School of Computing, New Uzbekistan University, Tashkent, Uzbekistan (e-mail: \TODO{email}).}%
+\thanks{M. A. Sadikov is with the Tashkent University of Information Technologies named after Muhammad al-Khwarizmi (TUIT), Tashkent, Uzbekistan (e-mail: \TODO{email}).}%
+\thanks{\TODO{Funding / grant acknowledgment.}}%
+\thanks{Manuscript received \TODO{date}; revised \TODO{date}.}}
+
+\markboth{IEEE Transactions on Mobile Computing (under review)}%
+{Toychiboyev \MakeLowercase{\textit{et al.}}: Actuation-Aware Interventional Counterfactual Resource Control in Open RAN}
+
+\maketitle
+
+\begin{abstract}
+Multi-vendor Open Radio Access Network (O-RAN) deployments execute concurrent
+xApps over shared radio resources, creating direct, indirect, and implicit
+control conflicts. Existing conflict-management methods rely on observational
+graph correlations, last-writer-wins statistical profiles that degrade under
+feedback coupling, offline counterfactual attribution over logged
+E2/A1/O1 chains, or narrow two-xApp direct-power triage. None of these jointly
+model the actuation gap between requested Physical Resource Block (PRB)
+control intents and realized radio allocations, nor do they compute online
+feasibility-constrained integer counterfactual recourse under
+Service-Level Agreement (SLA) floors and donor-slice penalties.
+This paper proposes an actuation-aware, interventional counterfactual
+resource-control framework that combines (i) an explicit soft-cap response
+model linking requested slice/UE intents to realized allocations, (ii) a
+provenance-tagged Dynamic Structural Causal Model (DSCM) whose edges and
+lags are classified into five tiers (physical, protocol, observational,
+interventional, assumed), (iii) a per-base-station integer PRB counterfactual
+recourse solver with symmetric positive-definite churn cost and donor-slice
+collateral penalties, and (iv) uncertainty-calibrated
+tolerate/defer/mitigate execution gating generalized across heterogeneous
+multi-slice xApp conflicts. We evaluate on an open interventional corpus
+collected with Colosseum / OpenRAN Gym or a self-hostable OCUDU + Open5GS +
+Near-RT RIC twin stack, complemented by passive stability audits on
+commercial Raca~4G/5G traces. \PENDING{summary numbers across action
+executability, collateral violation, soft-cap overrun, counterfactual
+faithfulness, and solver wall-clock latency.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+Open RAN, xApp conflict resolution, causal inference, counterfactual recourse,
+interventional evaluation, constrained integer optimization, Near-RT RIC.
+\end{IEEEkeywords}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_system_model}
+\input{sections/04_methodology}
+\input{sections/05_experiments}
+\input{sections/06_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
