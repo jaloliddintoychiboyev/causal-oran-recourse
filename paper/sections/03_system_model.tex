@@ -1,0 +1,74 @@
+\section{System Model and Problem Formulation}
+\label{sec:system_model}
+
+\subsection{Open RAN Deployment}
+We consider an O-RAN deployment with a set $\mathcal{B}$ of base stations,
+each exposing a PRB pool budget $N_{\mathrm{PRB}}^{(b)}$ for
+$b \in \mathcal{B}$. Each base station serves a set $\mathcal{S}_b$ of
+network slices, and each slice $s \in \mathcal{S}_b$ has a time-varying
+user population $\mathcal{U}_{t,s}^{(b)}$ and per-UE SLA thresholds
+indexed by traffic class. Three cooperating xApps run concurrently in the
+Near-RT RIC: a slice PRB allocator (xApp-A), a spectral-efficiency-aware
+re-allocator (xApp-B), and a per-UE scheduler (xApp-C). An rApp in the
+Non-RT RIC/SMO performs heavier causal analytics and transmit-power or
+energy-saving actions.
+
+\subsection{Variables}
+At each slot $t$ we distinguish three variable types:
+\begin{itemize}
+    \item $X_{t}^{\mathrm{imm}}$: immutable context (cell layout, carrier
+    frequency, mobility traces).
+    \item $A_{t}^{\mathrm{req}}$: control intents issued by xApp-A, xApp-B,
+    and xApp-C. For slice $s$ at base station $b$, we write
+    $u_{t,s}^{(b),\mathrm{req}}$ for the requested PRB share and
+    $\pi_{t,s}^{(b)}$ for the scheduler policy.
+    \item $A_{t}^{\mathrm{del}}$: realized allocations observed through
+    E2 measurements. $u_{t,s}^{(b),\mathrm{del}}$ is the actually delivered
+    PRB share, differing from $u_{t,s}^{(b),\mathrm{req}}$ by a residual
+    $\varepsilon_{t,s}^{(b)}$.
+    \item $Y_{t}$: UE-level KPIs (throughput, latency, PRB utilization,
+    energy, SLA miss indicator $S_{t,s,u}^{(b)}\in\{0,1\}$).
+\end{itemize}
+
+\subsection{Soft-Cap Actuation Response}
+Motivated by the measurement of \cite{sinha2026experimental}, we model
+\begin{equation}
+    u_{t,s}^{(b),\mathrm{del}}
+    = u_{t,s}^{(b),\mathrm{req}} + g_{\theta}\!\left(
+        u_{t,s}^{(b),\mathrm{req}},\, Y_{t-1},\, \pi_{t}^{(b)}
+    \right) + \eta_{t,s}^{(b)},
+\end{equation}
+where $g_{\theta}$ is a learned residual with bounded output and
+$\eta_{t,s}^{(b)}$ is zero-mean noise. We require
+$\sum_{s \in \mathcal{S}_b} u_{t,s}^{(b),\mathrm{del}} \le
+N_{\mathrm{PRB}}^{(b)}$ and
+$u_{t,s}^{(b),\mathrm{del}} \ge u_{\min,s}^{(b)}$ for all SLA-protected
+slices.
+
+\subsection{Dynamic Structural Causal Model}
+We assume a time-homogeneous DSCM $\mathcal{G}$ over the variable set
+$\mathcal{V} = \{X_t^{\mathrm{imm}}, A_t^{\mathrm{req}}, A_t^{\mathrm{del}},
+Y_t\}_{t=1}^{T}$. Each variable obeys
+\begin{equation}
+    V_{t,j} = f_j\!\left(\mathrm{Pa}_{\mathcal{G}}(V_{t,j})\right)
+              + \varepsilon_{t,j},
+\end{equation}
+with mutually independent noises $\varepsilon_{t,j}$. Every directed edge
+and temporal lag $\tau \ge 1$ in $\mathcal{G}$ carries an explicit
+provenance tag $\gamma_e \in \{\mathrm{phys},\, \mathrm{prot},\,
+\mathrm{obs},\, \mathrm{int},\, \mathrm{asm}\}$. Tiers
+$\mathrm{phys}$ and $\mathrm{prot}$ follow directly from standards
+and scheduler rules. Tier $\mathrm{obs}$ carries edges identified from
+observational logs by constraint-based causal discovery, and tier
+$\mathrm{int}$ carries edges validated by controlled $do$-interventions.
+Tier $\mathrm{asm}$ is reserved for modeling assumptions that are
+explicitly declared.
+
+\subsection{Problem Statement}
+Given a transition at time $t$ in which the target slice $s^*$ at base
+station $b^*$ is predicted to violate its SLA with probability
+$\hat{p}_{\mathrm{SLA},s^*}^{(b^*)}(t+H) > \tau_{s^*}$, our goal is to
+produce an integer PRB counterfactual action
+$\Delta u_t^{(b^*)} \in \mathbb{Z}^{|\mathcal{S}_{b^*}|}$ that minimizes
+the expected counterfactual SLA-miss indicator, respects a churn budget,
+donor-slice SLA floors, and a Near-RT solver latency budget $L_{\max}$~ms.

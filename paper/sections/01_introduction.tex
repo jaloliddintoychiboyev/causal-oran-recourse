@@ -1,0 +1,79 @@
+\section{Introduction}
+\label{sec:introduction}
+
+The Open Radio Access Network (O-RAN) architecture~\cite{polese2023understanding}
+decomposes the base station into virtualized functions coordinated through
+Near-Real-Time (Near-RT) and Non-Real-Time (Non-RT) RAN Intelligent
+Controllers (RICs). Third-party xApps and rApps optimize distinct objectives
+such as slice-level Physical Resource Block (PRB) allocation, per-user
+scheduling, mobility handover, and energy saving. When multiple xApps act
+concurrently on partially overlapping control surfaces, their control intents
+can collide, producing direct, indirect, or implicit conflicts whose
+resolution is only partially specified by current O-RAN WG3
+guidelines~\cite{wadud2026conflictmanagement}.
+
+\subsection{Why Existing Conflict-Management Methods Fall Short}
+Recent work has made substantial progress on three fronts. First, pre-deployment
+graph-based impact predictors such as PACIFISTA~\cite{pacifista2025} and its
+INFOCOM~2026 extension~\cite{bracheldelprever2026predicting} summarize xApp
+pairs with frequency-weighted empirical cumulative distribution function
+(ECDF) distances, assuming a last-writer-wins resolution. GRAPHICA
+\cite{alshami2026graphica} trains a graph convolutional network on synthesized
+imbalanced conflict labels and reports high F1 at prediction time. Second,
+explanation layers such as XAI4C~\cite{xai4c2025} and the three-layer Context
+Graph~\cite{wang2026contextgraph} add Shapley-style attribution or offline
+counterfactual verification on logged E2/A1/O1 chains. Third, pre-actuation
+lifecycle synchronization in VeraRAN~\cite{hou2026veraran} and command-bus
+intent detection on OCUDU hardware~\cite{sinha2026experimental} log
+incompatible control intents before they reach the base station.
+
+Three gaps remain unaddressed. \emph{First, the actuation gap.}
+\cite{sinha2026experimental} observed that the configured maximum PRB share
+on a real gNB behaves as a weighted share rather than a hard ceiling,
+exceeded in 13\% and 39\% of slice-cycles, implying that any controller that
+treats the actuator as noiseless mis-attributes the resulting KPI changes.
+\emph{Second, feedback-coupled multi-xApp dynamics.} PACIFISTA explicitly
+excludes causal and counterfactual mechanisms~\cite{bracheldelprever2026predicting}
+and inherits non-linear interaction blind spots when three or more xApps
+share a control granularity. \emph{Third, feasibility-constrained integer
+recourse.} The confidence-aware triage of \cite{wadud2026confidence} was
+evaluated only on a two-xApp Cell-Capacity-Optimization vs.\ Energy-Saving
+transmit-power pair, and its authors state that every new conflict pair
+requires its own calibrated response model. Context Graph~\cite{wang2026contextgraph}
+performs offline attribution rather than online, feasibility-aware control.
+
+\subsection{Our Contribution}
+We propose an actuation-aware, interventional counterfactual
+resource-control framework combining four tightly coupled components:
+\begin{enumerate}
+    \item \textbf{Actuation-Gap Modeling.} A soft-cap response model
+    $P(a_{t}^{\mathrm{del}} \mid a_{t}^{\mathrm{req}}, y_{t-1})$ linking
+    requested PRB intents to realized allocations.
+    \item \textbf{Provenance-Tagged DSCM.} A Dynamic Structural Causal Model
+    in which every edge and lag is classified into one of five provenance
+    tiers (physical, protocol, observational, interventional, assumed), with
+    tier-weighted ablation.
+    \item \textbf{Per-BS Integer PRB Counterfactual Recourse.} A constrained
+    integer program with symmetric positive-definite churn matrix
+    $W \succ 0$, SLA floors, donor-slice penalties, and Near-RT latency
+    budget, solved as a local xApp with offline causal reasoning offloaded
+    to an rApp.
+    \item \textbf{Confidence-Gated Execution.} Uncertainty-calibrated
+    tolerate/defer/mitigate gating generalized across heterogeneous
+    multi-slice xApp conflicts.
+\end{enumerate}
+
+\subsection{Open Artifact Release}
+We will release an open interventional O-RAN corpus containing paired
+\emph{command intents} and \emph{realized UE-level outcomes} (throughput,
+latency, PRB utilization, energy) under controlled $do$-interventions on
+scheduler, slice PRB cap, and transmit-power, filling the measurement gap
+noted by \cite{sinha2026experimental}. All code, configs, dataset manifests,
+and SHA-256 checksums will be archived under a permissive license.
+
+\subsection{Organization}
+Section~\ref{sec:related_work} surveys the 2025--2026 conflict-management
+literature. Section~\ref{sec:system_model} introduces the system model,
+Section~\ref{sec:methodology} defines the framework, and
+Section~\ref{sec:experiments} describes the experimental protocol.
+Section~\ref{sec:conclusion} concludes.

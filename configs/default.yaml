@@ -1,0 +1,44 @@
+experiment:
+  name: causal_oran_recourse_v0
+  seed: 1
+  num_seeds: 5
+
+data:
+  primary: colosseum
+  fallback: ocudu_ns3
+  passive_audit:
+    - raca_4g
+    - raca_5g
+  horizon_seconds: [1, 2, 5, 10]
+  window_seconds: 10
+
+model:
+  actuation_gap:
+    hidden_dim: 64
+    num_layers: 2
+    dropout: 0.1
+    clip_output: true
+  dscm:
+    discovery: pcmci_plus
+    alpha_level: 0.01
+    max_lag: 5
+    provenance_tiers: [phys, prot, obs, int, asm]
+
+recourse:
+  solver: cutting_plane_plus_rounding
+  misocp_benchmark: true
+  churn_weight: 0.3
+  donor_penalty: 1.0
+  latency_budget_ms: 10
+
+gating:
+  calibration: conformal_residual
+  alpha: 0.05
+  tolerate_threshold: 0.03
+  defer_margin: 0.05
+
+logging:
+  runs_dir: runs
+  checkpoints_dir: checkpoints
+  tensorboard: false
+  wandb: false
