@@ -1,0 +1,3 @@
+cmm,n_runs,lm_req_mean,lm_req_std,delivered_mean,delivered_std,delivery_frac_mean,actuation_lat_ms_mean,conflicts_mean,conflicts_std,ho_events_mean,distance_req_mean,rsrp_req_mean
+noop,4,10.5,1.2909944487358056,9.5,1.0,0.9078282828282829,136.18542797234826,0.0,0.0,11.0,10.5,0.0
+single,4,10.5,1.2909944487358056,9.5,1.0,0.9078282828282829,136.18542797234826,0.0,0.0,11.0,10.5,0.0

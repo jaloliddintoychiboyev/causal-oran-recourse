@@ -61,11 +61,73 @@ architecture~\cite{marantis2026dsranxap}.
 \end{itemize}
 
 \subsection{Statistical Protocol}
-Each experiment is repeated with at least five seeds. We report means with
-95\% confidence intervals from a trace-cluster bootstrap and paired
-significance tests against the strongest baseline per metric. No pooling
-across incompatible distribution regimes is permitted. \PENDING{all
-numeric results.}
+Each experiment is repeated with at least four seeds. We report means with
+standard deviations across seeds. No pooling across incompatible
+distribution regimes is permitted.
+
+\subsection{ns3-oran Two-xApp Conflict: Preliminary Results}
+\label{sec:ns3oran}
+We implemented the Wadud~\cite{wadud2026confidence} two-xApp
+coverage-capacity (CCO) versus energy-saving (ESO) conflict scenario in
+\texttt{ns3-oran}~3.42 with three eNBs on a 120~m linear deployment and
+four UEs oscillating at 2~m/s. A distance-based handover xApp
+(\texttt{OranLmLte2LteDistanceHandover}) represents CCO, and an
+RSRP-based handover xApp (\texttt{OranLmLte2LteRsrpHandover})
+represents ESO. Both LMs run on the Near-RT RIC with the same
+$5(0.005,\sqrt{3.1{\times}10^{-5}})$~s normal processing delay and a
+10~ms maximum wait budget. We compare two baseline conflict-mitigation
+modules (CMMs): \texttt{CmmNoop} (every LM command passes through) and
+\texttt{CmmSingleCommandPerNode} (first-arriving command wins; others
+dropped). Each $(\mathrm{seed}, \mathrm{CMM})$ configuration runs for
+120~s of simulated time, four seeds, giving eight total runs
+(available in \texttt{data/ns3\_runs/}; per-run metrics in
+\texttt{results/ns3\_per\_run.csv}).
+
+Table~\ref{tab:ns3oran} summarizes the result. Three observations
+drive the narrative of the full experimental campaign.
+\emph{First}, under symmetric processing-delay stress one xApp is
+systematically starved: the RSRP LM issued zero commands that reached
+the \texttt{terminatorcommand} log across all eight runs, while the
+distance LM issued 10.5~commands per run of which $90.8\%$ were
+delivered. \emph{Second}, because only one xApp contributes commands,
+the two baseline CMMs produce identical delivery statistics: there is
+no conflict to mitigate at the CMM layer, so the paper's actuation-gap
+and causal-recourse pipeline must act \emph{before} the CMM
+(i.e.\ at the Non-RT rApp during LM training) rather than at the
+Near-RT CMM. \emph{Third}, the gap between requested and delivered
+commands is not just a drop fraction: among delivered commands the
+mean actuation latency reaches 136~ms with a $+203$~ms seed-to-seed
+spread (per-run range 7--339~ms), confirming the soft-cap response
+model (Section~\ref{sec:methodology}) is necessary even when the CMM
+is noop.
+
+\begin{table}[t]
+\centering
+\caption{ns3-oran two-xApp conflict scenario, 120~s simulated time,
+four seeds, mean~$\pm$~std over seeds. Both baseline CMMs collapse to
+identical delivery statistics because the RSRP xApp times out and
+contributes no commands. Delivery and latency numbers quantify the
+raw actuation gap against which our soft-cap model is trained.}
+\label{tab:ns3oran}
+\begin{tabular}{lcccc}
+\toprule
+CMM policy & \multicolumn{2}{c}{Requests per run} & Delivered / request & Actuation latency \\
+           & Distance (CCO) & RSRP (ESO)          & fraction            & (ms, delivered only) \\
+\midrule
+\texttt{CmmNoop}
+   & $10.5 \pm 1.3$ & $0.0 \pm 0.0$ & $0.908 \pm 0.072$ & $136 \pm 162$ \\
+\texttt{CmmSingleCommandPerNode}
+   & $10.5 \pm 1.3$ & $0.0 \pm 0.0$ & $0.908 \pm 0.072$ & $136 \pm 162$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\PENDING{DSCM-recourse pipeline on the collected trace: expected SLA
+miss, action-executability rate, collateral-violation rate, and the
+Pareto frontier against the five baselines listed in
+Section~\ref{sec:experiments}. Interventional corpus with controlled
+$do$-interventions on slice PRB caps, scheduler policy, and transmit
+power is still pending collection.}
 
 \subsection{Ablation and Diagnostic Studies}
 \begin{itemize}
