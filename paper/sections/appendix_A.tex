@@ -1,0 +1,152 @@
+\appendix
+\section{Proof of the \texorpdfstring{$H$}{H}-Step Counterfactual
+Rollout-Error Bound}
+\label{app:rollout}
+
+We prove the bound stated in Section~\ref{sec:methodology}, and give a
+tightness example. Throughout, $\mathcal{G} = (\mathcal{V}, \mathcal{E})$
+is the provenance-tagged DSCM, $f_j$ the true structural function at
+node $j\in\mathcal{V}$, and $\hat{f}_j$ its learned estimate. The
+per-node one-step residual is
+\begin{equation}
+    \delta_j \;=\; \mathbb{E}\!\left\|\hat{f}_j - f_j\right\|_\infty,
+    \qquad j \in \mathcal{V}.
+    \label{eq:app:delta}
+\end{equation}
+
+\subsection*{Assumptions}
+\begin{description}
+    \item[(A1) Lipschitz composition.] Each $f_j$ and $\hat{f}_j$ is
+    Lipschitz in its parents $\mathrm{pa}(j)$ with constant at most
+    $L \ge 1$, measured in $\|\cdot\|_\infty$.
+    \item[(A2) Stationary intervention.] The counterfactual action
+    $A_t^{\mathrm{req}}$ (equivalently $\Delta u_t^{(b^*)}$) is held
+    fixed on $[t, t{+}H]$; the soft-cap response model $g_\theta$ and
+    the DSCM topology do not change over the horizon.
+    \item[(A3) Finite in-degree.] Every node has in-degree
+    $|\mathrm{pa}(j)| < \infty$, and path weights are summable:
+    $\sum_{j} w_{j,h} < \infty$ for every $h \le H$, where $w_{j,h}$
+    counts the number of directed paths of length exactly $h$ from
+    $j$ into the target node $Y_{t+H}$, scaled by the in-degree product
+    along each path.
+\end{description}
+Assumption~(A1) covers the feed-forward recurrent gap model $g_\theta$
+(a one-hidden-layer GRU with bounded tanh / sigmoid gates has
+$L \le 1 + \|\mathbf{W}_h\|_\infty$) and the piecewise-linear capacity
+envelope. (A2) matches the \emph{tolerate / defer / mitigate} control
+loop, which commits one action per inference cycle. (A3) is immediate
+for any finite O-RAN deployment.
+
+\subsection*{One-step lemma}
+
+\begin{lemma}[One-step composition error]
+\label{lem:onestep}
+Under (A1) and (A3), for any node $j\in\mathcal{V}$ with parents
+$\mathrm{pa}(j) = \{p_1, \dots, p_{k_j}\}$,
+\begin{equation}
+    \mathbb{E}\!\left\|\hat{Y}_j^{(1)} - Y_j^{(1)}\right\|
+    \;\le\; \delta_j
+    \;+\; L \sum_{p\in\mathrm{pa}(j)}
+    \mathbb{E}\!\left\|\hat{Y}_p^{(0)} - Y_p^{(0)}\right\|,
+    \label{eq:app:onestep}
+\end{equation}
+where $Y_j^{(h)}$ denotes the true counterfactual trajectory at
+horizon $h$ and $\hat{Y}_j^{(h)}$ its learned counterpart.
+\end{lemma}
+
+\begin{proof}
+Write $\hat{Y}_j^{(1)} - Y_j^{(1)} = [\hat{f}_j(\hat{Y}_{\mathrm{pa}(j)}^{(0)}) -
+f_j(\hat{Y}_{\mathrm{pa}(j)}^{(0)})] + [f_j(\hat{Y}_{\mathrm{pa}(j)}^{(0)})
+- f_j(Y_{\mathrm{pa}(j)}^{(0)})]$. The first bracket is bounded by
+$\delta_j$ in expectation by (\ref{eq:app:delta}); the second by (A1)
+is at most $L \sum_{p\in\mathrm{pa}(j)}\|\hat{Y}_p^{(0)} - Y_p^{(0)}\|$
+in $\|\cdot\|_\infty$. Taking expectation and applying the triangle
+inequality yields (\ref{eq:app:onestep}). \qed
+\end{proof}
+
+\subsection*{$H$-step induction}
+
+\begin{theorem}[Rollout bound]
+\label{thm:rollout}
+Under (A1)--(A3), the expected $H$-step counterfactual rollout error at
+any target node is bounded by
+\begin{equation}
+    \mathbb{E}\!\left\|\hat{Y}_{t+H}^{\mathrm{cf}} - Y_{t+H}^{\mathrm{cf}}\right\|
+    \;\le\; \sum_{h=1}^{H} L^{h-1} \sum_{j\in\mathcal{V}} w_{j,h}\,\delta_j,
+    \label{eq:app:main}
+\end{equation}
+where $w_{j,h}$ is the number of directed paths of length $h$ from
+node $j$ to the target.
+\end{theorem}
+
+\begin{proof}
+Induction on $H$. For $H=1$, Lemma~\ref{lem:onestep} applied to the
+target gives $\mathbb{E}\|\hat{Y}_{t+1} - Y_{t+1}\| \le
+\sum_{j\in\mathrm{pa}}\delta_j = \sum_{j}w_{j,1}\,\delta_j$, since
+$w_{j,1} = \mathbb{I}[j\in\mathrm{pa}]$. Suppose (\ref{eq:app:main})
+holds for all horizons below $H$. Applying Lemma~\ref{lem:onestep}
+at step $H$ and the induction hypothesis to each parent trajectory,
+\begin{align}
+\mathbb{E}\!\left\|\hat{Y}_{t+H}^{\mathrm{cf}} - Y_{t+H}^{\mathrm{cf}}\right\|
+&\le \delta_{\mathrm{tgt}} + L \sum_{p\in\mathrm{pa}} \mathbb{E}\!\left\|
+  \hat{Y}_{t+H-1,p} - Y_{t+H-1,p}\right\| \nonumber\\
+&\le \delta_{\mathrm{tgt}} + L \sum_{p\in\mathrm{pa}} \sum_{h'=1}^{H-1}
+  L^{h'-1} \sum_{j} w^{(p)}_{j,h'}\,\delta_j. \label{eq:app:rec}
+\end{align}
+A directed path of length $h$ from $j$ to the target either (i) is
+length $1$ and $j$ is a direct parent ($h=1$ contribution $\delta_{\mathrm{tgt}}$),
+or (ii) factors through some parent $p$ via a length-$(h{-}1)$ path.
+Therefore $w_{j,h} = \sum_{p\in\mathrm{pa}} w^{(p)}_{j,h-1}$ for $h \ge 2$.
+Substituting into (\ref{eq:app:rec}) and relabeling $h = h'+1$ gives
+(\ref{eq:app:main}). \qed
+\end{proof}
+
+\subsection*{Tightness}
+
+\begin{proposition}[Tightness on a linear chain]
+\label{prop:tight}
+Let $\mathcal{G}$ be the directed chain
+$X_1 \!\to\! X_2 \!\to\! \cdots \!\to\! X_{H+1}$ with
+$f_j(x) = L x$ and $\hat{f}_j(x) = L x + \delta$ for every $j$. Then
+(\ref{eq:app:main}) is attained with equality.
+\end{proposition}
+
+\begin{proof}
+The learned trajectory satisfies $\hat{X}_{h+1} - X_{h+1}
+= L(\hat{X}_h - X_h) + \delta$ with $\hat{X}_1 - X_1 = 0$. Unrolling,
+$\hat{X}_{H+1} - X_{H+1} = \delta\sum_{h=0}^{H-1}L^h$. On this chain
+every intermediate node has exactly one path of length $H{-}h$ to the
+target, so $w_{j,h} = 1$ and the right-hand side of (\ref{eq:app:main})
+also equals $\delta\sum_{h=0}^{H-1}L^h$. \qed
+\end{proof}
+
+\subsection*{Discussion: Positive-Definite Churn Penalty}
+The recourse objective of Section~\ref{sec:methodology} uses the
+quadratic form $\|\Delta u_t^{(b^*)}\|_W = (\Delta u^{\top} W \Delta u)^{1/2}$
+with $W \succ 0$ to penalize churn across the slices of base station
+$b^*$. Theorem~\ref{thm:rollout} is independent of the choice of $W$:
+the rollout bound only enters the recourse objective through the
+expected SLA-violation indicator $\mathbb{E}\!\left[\mathbb{I}(S_{t+H,s^*}^{\mathrm{cf}}=1)\right]$,
+and a Lipschitz surrogate (e.g.\ a logistic approximation of the
+indicator with Lipschitz constant $L_{\sigma}$) composes with
+(\ref{eq:app:main}) to give an approximation error
+$\le L_{\sigma}\sum_{h=1}^{H} L^{h-1}\sum_{j} w_{j,h}\,\delta_j$ on the
+expected objective value. Since $W \succ 0$ by construction, the churn
+term keeps the integer program strongly convex in its continuous
+relaxation, so the cutting-plane routine terminates in a finite number
+of rounds for any finite-precision $W$.
+
+\subsection*{Practical Interpretation}
+The bound (\ref{eq:app:main}) decomposes the $H$-step counterfactual
+error into a sum of node-local residuals weighted by (a) the number of
+paths through each node and (b) the Lipschitz gain of the
+composition. Three consequences for the DSCM-tier design of
+Section~\ref{sec:methodology}: nodes on short causal paths to the
+target dominate the error budget (reducing $\delta_j$ at those nodes
+is the most valuable); interventional-tier edges ($\mathrm{int}$) are
+preferred over observational ones because $do$-interventions reduce
+$\delta_j$ for the induced edges by directly fitting the correct
+conditional; and the tolerate-threshold $\tau_{\mathrm{tol}}$ of the
+confidence gate should scale with the right-hand side of
+(\ref{eq:app:main}) evaluated with conformal residual estimates of
+$\delta_j$.
