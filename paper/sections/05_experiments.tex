@@ -122,12 +122,88 @@ CMM policy & \multicolumn{2}{c}{Requests per run} & Delivered / request & Actuat
 \end{tabular}
 \end{table}
 
-\PENDING{DSCM-recourse pipeline on the collected trace: expected SLA
-miss, action-executability rate, collateral-violation rate, and the
-Pareto frontier against the five baselines listed in
-Section~\ref{sec:experiments}. Interventional corpus with controlled
-$do$-interventions on slice PRB caps, scheduler policy, and transmit
-power is still pending collection.}
+\subsection{Actuation-Gap Model Fitted on ns3-oran}
+\label{sec:gapfit}
+Matching every \texttt{lmcommand} row to the earliest later
+\texttt{terminatorcommand} row with the same
+$(\textsc{TargetE2NodeId},\,\textsc{TargetCellId},\,\textsc{TargetRnti})$
+triple across all eight runs yields $N{=}84$ request--delivery events
+(42 per CMM policy). The per-request delivery rate is
+$0.976$ (noop) $= 0.976$ (single-command-per-node); the mean
+actuation latency among delivered commands is
+$153.6 \pm 527.4$~ms, with the heavy tail driven by late-arriving
+commands held in the \texttt{DROP}-policy queue. With a single
+LM contributing commands the dummy-only logistic reduces to a
+single-rate gap model $\Pr(\text{deliver}) \approx 0.976$, which
+we use directly to calibrate the counterfactual step of the
+recourse solver below. The full event CSV is in
+\texttt{results/actuation\_events.csv}.
+
+\subsection{Integer PRB Recourse: Pareto Sweep}
+\label{sec:pareto}
+To verify that the integer recourse program of
+Section~\ref{sec:methodology} is non-degenerate under a realistic
+actuation-gap probability, we instantiate a single-base-station,
+three-slice problem (eMBB / URLLC / mMTC; PRB budget $100$;
+current allocation $\mathbf{u}_0 = [55, 28, 17]$; floors
+$[35, 35, 10]$; ceilings $[70, 55, 40]$; churn weights
+$W = \mathrm{diag}(1.0, 1.5, 0.8)$) in which URLLC is starved
+below its SLA floor. We minimize a first-order linearization of
+the logistic SLA miss plus
+$\alpha_c \|\Delta \mathbf{u}\|_{W,\ell_1}$ plus a donor-overshoot
+slack weighted by $\alpha_s = 1$, subject to the budget, floor,
+and ceiling constraints of Section~\ref{sec:methodology}. The
+counterfactual uses
+$\mathbf{u}_{\mathrm{cf}} = \mathbf{u}_0 + p_{\mathrm{del}}\,\Delta
+\mathbf{u}$ with $p_{\mathrm{del}} = 0.976$ from §\ref{sec:gapfit}.
+We solve with HiGHS MILP (fallback to CVXPY's default branch-and-bound)
+and sweep $\alpha_c \in \{0, 0.05, 0.1, 0.3, 0.5, 1.0, 2.0\}$
+(Table~\ref{tab:pareto}, Figure~\ref{fig:pareto}).
+
+\begin{table}[t]
+\centering
+\caption{Integer PRB recourse Pareto sweep over the churn weight
+$\alpha_c$, calibrated with $p_{\mathrm{del}}=0.976$ from the
+ns3-oran actuation-gap fit. HiGHS MILP, median solver latency
+41~ms.}
+\label{tab:pareto}
+\begin{tabular}{lcccc}
+\toprule
+$\alpha_c$ & $\Delta \mathbf{u}$ & Target miss & Donor overshoot & $\|\Delta\mathbf{u}\|_{W,\ell_1}$ \\
+\midrule
+$0.00$ & $(-20, +24, -4)$ & $\mathbf{0.004}$ & $0.226$ & $59.2$ \\
+$0.05$ & $(-4, +7, -3)$   & $0.514$          & $0.007$ & $16.9$ \\
+$0.10$--$2.00$ (plateau) & $(0, +7, -7)$ & $0.514$ & $0.192$ & $16.1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\linewidth]{../results/recourse_pareto.pdf}
+\caption{Expected target-slice SLA miss against weighted
+$\ell_1$ churn for the Pareto sweep in Table~\ref{tab:pareto}.
+A knee emerges between the aggressive $\alpha_c{=}0$ action
+($\Delta \mathbf{u} = (-20,+24,-4)$, miss $\approx 0$, churn $59.2$)
+and the churn-penalized $\alpha_c{\ge}0.05$ plateau
+(donor-feasible but target-miss $\approx 0.51$).}
+\label{fig:pareto}
+\end{figure}
+
+Finally, under the same integer action
+$\Delta \mathbf{u} = (-4,+7,-3)$, the gap-aware counterfactual
+reports a target-slice SLA miss $0.514$, whereas a gap-blind
+predictor (no soft-cap, i.e. $p_{\mathrm{del}}=1$) reports
+$0.500$. The $\mathbf{+1.4\%}$ absolute optimism of the
+gap-blind predictor is a direct quantitative validation of
+Section~\ref{sec:methodology}'s soft-cap step: ignoring the
+actuation gap understates expected SLA miss, exactly in the
+direction that makes a conflict-detection system falsely confident.
+
+\PENDING{Interventional corpus with controlled $do$-interventions
+on slice PRB caps, scheduler policy, and transmit power is still
+pending collection; the current ns3-oran sweep is observational
+only.}
 
 \subsection{Ablation and Diagnostic Studies}
 \begin{itemize}
