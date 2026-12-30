@@ -15,7 +15,7 @@
 
 \title{Actuation-Aware Interventional Counterfactual Resource Control for Strongly Coupled Multi-xApp Conflicts in Open RAN}
 
-\titlerunning{Actuation-Aware Counterfactual Recourse for Multi-xApp Conflicts in Open RAN}
+\titlerunning{Interventional Recourse for Multi-xApp Conflicts in Open RAN}
 
 \author{Jaloliddin To'ychiboyev\inst{1}\orcidID{0009-0000-0181-9366} \and
 Abdug'ofur O. Rakhimov\inst{2} \and
@@ -36,27 +36,35 @@ Multi-vendor Open Radio Access Network (O-RAN) deployments execute concurrent
 xApps over shared radio resources, creating direct, indirect, and implicit
 control conflicts. Existing conflict-management methods rely on observational
 graph correlations, last-writer-wins statistical profiles that degrade under
-feedback coupling, offline counterfactual attribution over logged
-E2/A1/O1 chains, or narrow two-xApp direct-power triage. None of these jointly
-model the actuation gap between requested Physical Resource Block (PRB)
-control intents and realized radio allocations, nor do they compute online
-feasibility-constrained integer counterfactual recourse under
-Service-Level Agreement (SLA) floors and donor-slice penalties.
-This paper proposes an actuation-aware, interventional counterfactual
-resource-control framework that combines (i) an explicit soft-cap response
-model linking requested slice/UE intents to realized allocations, (ii) a
+feedback coupling, offline attribution over logged E2/A1/O1 chains, or
+narrow two-xApp direct-power triage. None of these jointly model the
+actuation gap between requested Physical Resource Block (PRB) control
+intents and realized radio allocations, nor do they compute online
+feasibility-constrained integer interventional recourse under Service-Level
+Agreement (SLA) floors and donor-slice penalties.
+This paper proposes an actuation-aware, interventional resource-control
+framework that combines (i) an explicit soft-cap response model linking
+requested slice/UE intents to realized allocations, (ii) a
 provenance-tagged Dynamic Structural Causal Model (DSCM) whose edges and
 lags are classified into five tiers (physical, protocol, observational,
-interventional, assumed), (iii) a per-base-station integer PRB counterfactual
-recourse solver with symmetric positive-definite churn cost and donor-slice
-collateral penalties, and (iv) uncertainty-calibrated
-tolerate/defer/mitigate execution gating generalized across heterogeneous
-multi-slice xApp conflicts. We evaluate on an open interventional corpus
-collected with Colosseum / OpenRAN Gym or a self-hostable OCUDU + Open5GS +
-Near-RT RIC twin stack, complemented by passive stability audits on
-commercial Raca~4G/5G traces. \PENDING{summary numbers across action
-executability, collateral violation, soft-cap overrun, counterfactual
-faithfulness, and solver wall-clock latency.}
+interventional, assumed), (iii) a per-base-station integer PRB recourse
+solver, resolved by exhaustive enumeration over the $N=1{,}771$ feasible
+actions of the three-slice benchmark and cross-checked with a HiGHS MILP
+formulation, and (iv) uncertainty-calibrated tolerate/defer/mitigate
+execution gating generalized across heterogeneous multi-slice xApp
+conflicts. We instantiate the framework on an \texttt{ns3-oran} two-xApp
+coverage-capacity versus energy-saving conflict (three eNBs, four UEs,
+four seeds, two conflict-mitigation modules), measuring a delivered
+fraction of $0.908 \pm 0.072$ and a mean actuation latency of
+$136 \pm 162$~ms among delivered commands. The gap-blind predictor
+understates the expected target-slice SLA miss by $1.4$ percentage points
+relative to the gap-aware predictor on the identical integer action
+$\Delta \mathbf{u} = (-4,+7,-3)$, a predictor-level optimism that
+disappears when both predictors are allowed to re-optimize over the
+feasible set. The ns3-oran scenario, actuation-gap fit, and enumerated
+recourse Pareto curve are released as a reproducible benchmark; a live
+interventional corpus on Colosseum / OpenRAN~Gym is deferred to future
+work and explicitly scoped out of this paper's claims.
 
 \keywords{Open RAN \and xApp conflict resolution \and causal inference \and
 counterfactual recourse \and interventional evaluation \and

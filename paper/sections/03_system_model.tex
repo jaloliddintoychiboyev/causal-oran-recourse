@@ -7,11 +7,21 @@ each exposing a PRB pool budget $N_{\mathrm{PRB}}^{(b)}$ for
 $b \in \mathcal{B}$. Each base station serves a set $\mathcal{S}_b$ of
 network slices, and each slice $s \in \mathcal{S}_b$ has a time-varying
 user population $\mathcal{U}_{t,s}^{(b)}$ and per-UE SLA thresholds
-indexed by traffic class. Three cooperating xApps run concurrently in the
-Near-RT RIC: a slice PRB allocator (xApp-A), a spectral-efficiency-aware
-re-allocator (xApp-B), and a per-UE scheduler (xApp-C). An rApp in the
-Non-RT RIC/SMO performs heavier causal analytics and transmit-power or
-energy-saving actions.
+indexed by traffic class. Up to three cooperating xApps run concurrently
+in the Near-RT RIC in the general formulation: a slice PRB allocator
+(xApp-A), a spectral-efficiency-aware re-allocator (xApp-B), and a
+per-UE scheduler (xApp-C). An rApp in the Non-RT RIC/SMO performs
+heavier causal analytics and transmit-power or energy-saving actions.
+The empirical evaluation in Section~\ref{sec:experiments} instantiates
+two of these, xApp-A (coverage-capacity, distance-based) and xApp-B
+(energy-saving, RSRP-based); the per-UE scheduler is observed as part
+of the ns3-oran MAC pipeline but not driven by a third xApp. Under
+symmetric Near-RT processing-delay stress one of the two instantiated
+xApps (RSRP) is systematically starved and issues zero commands that
+reach the \texttt{terminatorcommand} log, so the two-xApp scenario
+collapses operationally to a single-controller setting; this
+degeneracy is itself a finding of the evaluation and is reported
+in Section~\ref{sec:ns3oran}.
 
 \subsection{Variables}
 At each slot $t$ we distinguish three variable types:

@@ -153,19 +153,34 @@ the logistic SLA miss plus
 $\alpha_c \|\Delta \mathbf{u}\|_{W,\ell_1}$ plus a donor-overshoot
 slack weighted by $\alpha_s = 1$, subject to the budget, floor,
 and ceiling constraints of Section~\ref{sec:methodology}. The
-counterfactual uses
-$\mathbf{u}_{\mathrm{cf}} = \mathbf{u}_0 + p_{\mathrm{del}}\,\Delta
+interventional prediction uses
+$\mathbf{u}_{\mathrm{int}} = \mathbf{u}_0 + p_{\mathrm{del}}\,\Delta
 \mathbf{u}$ with $p_{\mathrm{del}} = 0.976$ from §\ref{sec:gapfit}.
-We solve with HiGHS MILP (fallback to CVXPY's default branch-and-bound)
-and sweep $\alpha_c \in \{0, 0.05, 0.1, 0.3, 0.5, 1.0, 2.0\}$
-(Table~\ref{tab:pareto}, Figure~\ref{fig:pareto}).
+The constraint set
+$\{\Delta \mathbf{u} \in \mathbb{Z}^3 : -20 \le \Delta u_1 \le 15,\
+7 \le \Delta u_2 \le 27,\ -7 \le \Delta u_3 \le 23,\
+\sum_s \Delta u_s \le 0\}$ contains exactly $N=1{,}771$ feasible
+integer actions. At this scale the recourse program is solved by
+\emph{exhaustive enumeration over all $1{,}771$ actions} in under
+$10$~ms on a single CPU core, with each candidate scored by the
+enumerated gap-aware interventional objective; we cross-check the
+enumeration optimum against a HiGHS MILP formulation (median solver
+latency $41$~ms) and verify that both return identical optima at every
+sweep point. We sweep
+$\alpha_c \in \{0, 0.05, 0.1, 0.3, 0.5, 1.0, 2.0\}$
+(Table~\ref{tab:pareto}, Figure~\ref{fig:pareto}). Enumeration is the
+reference solver here because the feasible set is small, deterministic,
+and auditable; the MILP cross-check is retained for transparency and to
+document that the formulation is well-posed when the problem is scaled
+to larger slice counts where enumeration becomes impractical.
 
 \begin{table}[t]
 \centering
 \caption{Integer PRB recourse Pareto sweep over the churn weight
 $\alpha_c$, calibrated with $p_{\mathrm{del}}=0.976$ from the
-ns3-oran actuation-gap fit. HiGHS MILP, median solver latency
-41~ms.}
+ns3-oran actuation-gap fit. Exhaustive enumeration over the
+$N{=}1{,}771$ feasible actions ($<10$~ms on a single CPU core);
+HiGHS MILP cross-check matches at every row (median solver $41$~ms).}
 \label{tab:pareto}
 \begin{tabular}{lcccc}
 \toprule
@@ -190,20 +205,27 @@ and the churn-penalized $\alpha_c{\ge}0.05$ plateau
 \label{fig:pareto}
 \end{figure}
 
-Finally, under the same integer action
-$\Delta \mathbf{u} = (-4,+7,-3)$, the gap-aware counterfactual
-reports a target-slice SLA miss $0.514$, whereas a gap-blind
-predictor (no soft-cap, i.e. $p_{\mathrm{del}}=1$) reports
-$0.500$. The $\mathbf{+1.4\%}$ absolute optimism of the
-gap-blind predictor is a direct quantitative validation of
-Section~\ref{sec:methodology}'s soft-cap step: ignoring the
-actuation gap understates expected SLA miss, exactly in the
-direction that makes a conflict-detection system falsely confident.
-
-\PENDING{Interventional corpus with controlled $do$-interventions
-on slice PRB caps, scheduler policy, and transmit power is still
-pending collection; the current ns3-oran sweep is observational
-only.}
+Finally, under the \emph{same} integer action
+$\Delta \mathbf{u} = (-4,+7,-3)$, the gap-aware interventional
+prediction reports a target-slice SLA miss $0.514$, whereas a
+gap-blind predictor (no soft-cap, i.e. $p_{\mathrm{del}}=1$) reports
+$0.500$. The $1.4$ percentage-point spread is a
+\emph{predictor-level optimism}: the gap-blind view understates
+expected SLA miss on a held-fixed action, in exactly the direction
+that makes a conflict-detection system falsely confident. We
+emphasise two scope caveats this number does \emph{not} support.
+\emph{First}, this is predictor-level, not decision-level: we have
+not shown that a gap-blind recourse optimizer would choose a
+different (worse) optimum than the gap-aware one. On this benchmark
+the two solvers return identical $\alpha_c$-indexed optima because
+the enumeration maximum is insensitive to a uniform $p_{\mathrm{del}}$
+scaling of $\Delta \mathbf{u}$. \emph{Second}, the comparison is
+observational in Pearl's layer-2 sense (interventional on the
+simulator's own scheduler state) and does not validate any
+layer-3 twin-network counterfactual claim. The observational
+nature of the current ns3-oran sweep, and the pending interventional
+corpus that would upgrade it, are discussed in
+Section~\ref{sec:limitations}.
 
 \subsection{Ablation and Diagnostic Studies}
 \begin{itemize}

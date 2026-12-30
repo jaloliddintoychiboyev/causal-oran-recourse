@@ -2,9 +2,15 @@
 \label{sec:related_work}
 
 \subsection{Conflict Detection and Prediction in O-RAN}
-Pre-deployment profiling methods such as PACIFISTA~\cite{pacifista2025}
-construct hierarchical xApp impact graphs scored by
-Kolmogorov--Smirnov and integrated-area ECDF distances. Its INFOCOM~2026
+Early formal treatments of xApp conflicts in the Near-RT RIC include
+the Adamczyk--Kliks conflict-mitigation framework~\cite{adamczyk2023conflicts}
+and its companion reproducible-conflict case
+study~\cite{adamczyk2023conflictcases}, which taxonomize direct,
+indirect, and implicit conflicts and provide the first reproducible
+two-xApp conflict benchmarks. Pre-deployment profiling methods such as
+PACIFISTA~\cite{pacifista2025} build on this taxonomy and construct
+hierarchical xApp impact graphs scored by Kolmogorov--Smirnov and
+integrated-area ECDF distances. Its INFOCOM~2026
 extension~\cite{bracheldelprever2026predicting} explicitly notes that the
 method relies on a last-writer-wins frequency-weighted ECDF combining
 procedure that degrades under strong feedback coupling and does not capture
@@ -55,6 +61,18 @@ Cell-Capacity vs.\ Energy-Saving pair. \cite{wadud2026costaware} adds a
 PACIFISTA-style severity prior, reporting a 3.9$\times$ net-utility gain.
 Both authors note the per-pair recalibration burden; our framework
 amortizes the calibration across heterogeneous multi-slice conflict types.
+
+\subsection{Algorithmic Recourse Foundations}
+Our integer PRB recourse step adapts the algorithmic-recourse framework
+of \cite{wachter2017counterfactual} and, in particular, the
+interventional-recourse formulation of \cite{karimi2021algorithmic},
+which distinguishes between \emph{counterfactual explanations} (what
+inputs would have changed the output) and \emph{interventional recourse}
+(what actions, performed under a causal model of the world, would
+change the output). We use the Karimi et al.\ interventional
+formulation because the actuation-gap soft-cap $g_\theta$ provides the
+exact structural equation needed to translate requested-into-realised
+PRB actions.
 
 \subsection{Surveys and Broader Background}
 The 106-paper lifecycle survey of \cite{wadud2026conflictmanagement} covers

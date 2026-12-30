@@ -59,9 +59,12 @@ stationary intervention, the expected $H$-step counterfactual rollout
 error is bounded by
 \begin{equation}
     \mathbb{E}\|\hat{Y}_{t+H}^{\mathrm{cf}} - Y_{t+H}^{\mathrm{cf}}\|
-    \le \sum_{h=1}^{H} L^{h-1} \sum_{j \in \mathcal{V}} w_{j,h} \,\delta_j,
+    \le \sum_{h=0}^{H-1} L^{h} \sum_{j \in \mathcal{V}} w_{j,h} \,\delta_j,
 \end{equation}
-where $w_{j,h}$ are path-length weights derived from $\mathcal{G}$. A
+where $w_{j,h}$ is the number of distinct length-$h$ directed paths
+from $j$ to the target in $\mathcal{G}$ ($w_{j,0}=\mathbb{I}[j=\mathrm{tgt}]$),
+under the convention that the counterfactual trajectory is initialized
+at the true state. A
 proof and tightness analysis appear in Appendix~\ref{app:rollout}.
 
 \subsection{Confidence-Gated Execution}

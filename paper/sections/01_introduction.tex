@@ -43,33 +43,42 @@ requires its own calibrated response model. Context Graph~\cite{wang2026contextg
 performs offline attribution rather than online, feasibility-aware control.
 
 \subsection{Our Contribution}
-We propose an actuation-aware, interventional counterfactual
-resource-control framework combining four tightly coupled components:
+We propose an actuation-aware, interventional resource-control framework
+combining four tightly coupled components. We follow Pearl's three-layer
+causal hierarchy throughout: our quantitative claims are
+\emph{interventional} (layer~2, $do$-calculus under an assumed DSCM) rather
+than \emph{counterfactual} (layer~3, twin-network identification from the
+same observational distribution), a distinction we respect wherever the
+evidence does not support a layer-3 claim.
 \begin{enumerate}
     \item \textbf{Actuation-Gap Modeling.} A soft-cap response model
     $P(a_{t}^{\mathrm{del}} \mid a_{t}^{\mathrm{req}}, y_{t-1})$ linking
-    requested PRB intents to realized allocations.
+    requested PRB intents to realized allocations, fitted on an ns3-oran
+    two-xApp conflict trace ($N{=}84$ request--delivery events).
     \item \textbf{Provenance-Tagged DSCM.} A Dynamic Structural Causal Model
     in which every edge and lag is classified into one of five provenance
     tiers (physical, protocol, observational, interventional, assumed), with
     tier-weighted ablation.
-    \item \textbf{Per-BS Integer PRB Counterfactual Recourse.} A constrained
+    \item \textbf{Per-BS Integer PRB Interventional Recourse.} A constrained
     integer program with symmetric positive-definite churn matrix
     $W \succ 0$, SLA floors, donor-slice penalties, and Near-RT latency
-    budget, solved as a local xApp with offline causal reasoning offloaded
-    to an rApp.
+    budget, resolved by exhaustive enumeration over the $N{=}1{,}771$
+    feasible actions of the three-slice benchmark (budget~100; floors
+    $[35,35,10]$; ceilings $[70,55,40]$) and cross-checked with a HiGHS
+    MILP formulation. Heavy causal analytics are offloaded to an rApp.
     \item \textbf{Confidence-Gated Execution.} Uncertainty-calibrated
     tolerate/defer/mitigate gating generalized across heterogeneous
     multi-slice xApp conflicts.
 \end{enumerate}
 
-\subsection{Open Artifact Release}
-We will release an open interventional O-RAN corpus containing paired
-\emph{command intents} and \emph{realized UE-level outcomes} (throughput,
-latency, PRB utilization, energy) under controlled $do$-interventions on
-scheduler, slice PRB cap, and transmit-power, filling the measurement gap
-noted by \cite{sinha2026experimental}. All code, configs, dataset manifests,
-and SHA-256 checksums will be archived under a permissive license.
+\subsection{Scope of Empirical Claims}
+This paper's empirical claims are grounded on an ns3-oran two-xApp
+(distance-based CCO versus RSRP-based ESO) coverage-capacity versus
+energy-saving conflict with three eNBs, four UEs, four seeds, and two
+baseline conflict-mitigation modules. A live interventional corpus on
+Colosseum / OpenRAN~Gym and a self-hostable OCUDU + Open5GS + Near-RT RIC
+twin stack are planned follow-ups and are explicitly scoped out of the
+current paper's claims (Section~\ref{sec:limitations}).
 
 \subsection{Organization}
 Section~\ref{sec:related_work} surveys the 2025--2026 conflict-management

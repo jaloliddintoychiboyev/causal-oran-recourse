@@ -1,17 +1,94 @@
-\section{Conclusion}
+\section{Discussion, Limitations, and Conclusion}
 \label{sec:conclusion}
 
-We introduced an actuation-aware, interventional counterfactual
-resource-control framework for strongly coupled multi-xApp conflicts in
-Open RAN. Unlike prior conflict-management methods that rely on
-observational graph correlations, last-writer-wins ECDF profiles, offline
-counterfactual attribution, or two-xApp triage, our framework models the
-actuation gap explicitly, learns a provenance-tagged Dynamic Structural
-Causal Model, solves a per-base-station integer PRB recourse program
-with SLA floors and donor-slice penalties, and gates execution with
-conformal residual intervals. \PENDING{Summary of empirical findings on
-Colosseum / OCUDU and comparison against baselines.} Our open
-interventional corpus and solver fill a measurement and methodology gap
-identified in the recent 2025--2026 O-RAN conflict-management literature.
-Future work will extend the framework to multi-cell coordination and
-energy-harvesting constraints.
+\subsection{Summary of Contributions and Findings}
+We introduced an actuation-aware, interventional resource-control
+framework for strongly coupled multi-xApp conflicts in Open RAN that
+models the actuation gap explicitly, carries a provenance-tagged
+Dynamic Structural Causal Model, solves a per-base-station integer
+PRB recourse program by exhaustive enumeration over the
+$N{=}1{,}771$ feasible actions of the three-slice benchmark (with a
+HiGHS MILP cross-check), and gates execution with conformal residual
+intervals. The ns3-oran evaluation delivers three findings.
+\emph{First}, under symmetric Near-RT processing-delay stress the
+RSRP (energy-saving) xApp issues zero commands across all eight runs;
+both baseline CMMs (\texttt{CmmNoop} and
+\texttt{CmmSingleCommandPerNode}) collapse to identical delivery
+statistics because there is nothing for a CMM layer to mitigate. The
+conflict surface is at the processing-delay queue, not at the CMM.
+\emph{Second}, among delivered commands the mean actuation latency is
+$136 \pm 162$~ms, a spread wide enough to require an explicit
+soft-cap response model even in the absence of CMM collisions.
+\emph{Third}, on the identical integer action
+$\Delta \mathbf{u}=(-4,+7,-3)$ the gap-blind predictor reports a
+target-slice SLA miss of $0.500$ against $0.514$ for the gap-aware
+predictor: a $1.4$-percentage-point predictor-level optimism in the
+direction that makes a conflict-detection system falsely confident.
+
+\subsection{Scope and Limitations}
+\label{sec:limitations}
+We state the boundaries of the current paper's claims explicitly, in
+contrast to the broader framework it instantiates.
+\begin{itemize}
+    \item \emph{Two-xApp scope.} The ns3-oran scenario executes two
+    LMs (distance-based CCO, RSRP-based ESO) on a shared Near-RT RIC;
+    the general three-xApp system model of
+    Section~\ref{sec:system_model} is not yet instantiated. The
+    silent-RSRP finding is a property of ns3-oran's processing-delay
+    stress, not a theoretical result.
+    \item \emph{Observational corpus.} The ns3-oran sweep is
+    observational, not interventional in the Pearl-layer-2 sense: we
+    do not apply external $do$-interventions on scheduler policy,
+    slice PRB cap, or transmit power. The recourse Pareto curve
+    therefore validates the integer solver's internal consistency,
+    not the DSCM's counterfactual (layer-3) identifiability.
+    \item \emph{Predictor-level optimism, not decision-level
+    improvement.} The $1.4$ percentage-point gap-blind versus
+    gap-aware spread is reported at a fixed integer action; whether
+    the two predictors would also choose different optima when each
+    is allowed to optimize independently over the feasible set is an
+    open question left for the interventional corpus study.
+    \item \emph{Live stack deferred.} Colosseum / OpenRAN Gym access
+    and the self-hostable OCUDU + Open5GS + Near-RT RIC twin stack
+    referenced in the introduction's open-artifact plan are
+    explicitly future work, not deliverables of this paper.
+    \item \emph{No formal identifiability.} The rollout bound
+    (Theorem~\ref{thm:rollout}) presumes correctness of the DSCM's
+    structural equations; we do not prove identifiability of the
+    DSCM from observational logs alone.
+    \item \emph{No cross-cell coordination.} The integer recourse
+    program is per-base-station; multi-cell PRB coordination is
+    deferred.
+\end{itemize}
+
+\subsection{Reproducibility and Code Release}
+The ns3-oran two-xApp scenario (178-line C++ driver, three eNBs, four
+UEs, 120~s of simulated time, four seeds, two CMMs) is released
+alongside the full SQLite traces for all eight runs, the actuation-gap
+event CSV ($N{=}84$ request--delivery pairs), the enumeration solver
+over the $N{=}1{,}771$ feasible actions with its HiGHS MILP
+cross-check, and the figure-generation scripts for
+Table~\ref{tab:pareto} and Figure~\ref{fig:pareto}. Scenario source,
+analysis scripts, and SHA-256 manifests are in the project repository.
+
+\subsection{Declarations}
+\paragraph{Author contributions.} J.~To'ychiboyev designed the
+framework, implemented the ns3-oran scenario and solver, and wrote
+the paper. A.~O.~Rakhimov contributed to the DSCM formalism and the
+provenance-tier design. M.~A.~Sadikov supervised the work and
+contributed to the system-model and conflict-resolution formulation.
+\paragraph{Funding.} No specific grant.
+\paragraph{Conflict of interest.} The authors declare none.
+\paragraph{Data availability.} All code, configs, SQLite traces,
+and manifests are available in the project repository.
+
+\subsection{Future Work}
+Three directions follow immediately from the limitations above. A
+live interventional corpus on Colosseum / OpenRAN~Gym (or the OCUDU
+twin stack) is required before any Pearl-layer-3 counterfactual
+faithfulness claim can be validated. A three-xApp scenario (slice
+PRB allocator, spectral-efficiency re-allocator, per-UE scheduler)
+is required to activate the DSCM's non-trivial feedback couplings.
+Formal identifiability analysis of the DSCM under combined
+observational and interventional data is required before the
+provenance-tier promotion rule can be given theoretical guarantees.
